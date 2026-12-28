@@ -180,7 +180,7 @@ const Pin: React.FC<{
 };
 
 /** 경로를 따라 걷는 사람 */
-const Walker: React.FC<{
+export const Walker: React.FC<{
   at: Point;
   stride: number;
   moving: number;

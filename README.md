@@ -22,6 +22,27 @@
   <img src="docs/map.webp" height="150" alt="강남역에서 한강공원으로 걸어가는 경로 지도">
 </p>
 
+## 영상 놀이방
+
+**놀러 가기: https://jinharang.github.io/k-skills-test_/videos/play/**
+
+영상마다 놀이가 하나씩 있고, 문구와 숫자를 바꿔 내 영상으로 볼 수 있습니다. 바꾼 내용은 링크로 공유할 수 있습니다.
+
+| 영상 | 놀이 |
+| --- | --- |
+| 뉴스 브리핑 · 속보 | 칩 불빛 외우기: 메모리에 불이 켜진 순서를 기억합니다 |
+| 데이터 · 통계 차트 | 다음 달 맞히기: 막대를 끌어 다음 값을 예상합니다 |
+| 릴스 · 쇼츠 자막 | 박자 맞추기: 내 문장의 단어를 박자에 맞춰 누릅니다 |
+| 카드뉴스 → 모션 | 진짜 20분: 공부 타이머와 30일 도장판입니다 |
+| 제품 · 홍보 광고 | 크림 열어 보기: 3D 용기를 돌리고 이름과 색을 바꿉니다 |
+| 지도 · 동선 스토리 | 왼발 오른발: 강남역에서 한강공원까지 걷습니다 |
+
+```bash
+npm run play
+```
+
+http://localhost:5180 에서 열립니다. 웹에 올릴 파일은 `npm run build:play`로 만들고, `dist/play` 폴더에 저장됩니다. 기록과 도장은 쓰는 사람의 브라우저에만 저장됩니다.
+
 ## 알아 두기
 
 - **뉴스의 87억 달러, +21%는 예시입니다.** 산업통상자원부와 관세청이 발표한 실제 통계가 아닙니다. 공개한 영상에는 안내 문구를 넣었습니다.
@@ -56,14 +77,15 @@ npx remotion render MapStory out/map.mp4
 | `src/CardNews.tsx` | 카드 6장과 그림 |
 | `src/ProductPromo.tsx`, `src/CreamJar.tsx` | 제품 광고, 3D 크림 용기 |
 | `src/MapStory.tsx`, `src/map-camera.ts` | 지도 영상, 기울어지는 카메라 |
+| `web/` | 영상 놀이방 웹 화면 |
 | `scripts/make-*.mjs` | 음악을 만드는 코드 |
 | `scripts/map/` | 지도 이미지를 그리는 코드와 데이터 |
 
 ## 출처와 라이선스
 
-- **지도와 경로**: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `public/map.png`, `scripts/map/map-data.json`, `src/map-route.ts`는 OpenStreetMap 데이터로 만들었고, 데이터는 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다. 영상의 출처 표시를 지우면 안 됩니다.
+- **지도와 경로**: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `public/map.png`, `web/public/map.webp`, `scripts/map/map-data.json`, `src/map-route.ts`는 OpenStreetMap 데이터로 만들었고, 데이터는 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다. 영상의 출처 표시를 지우면 안 됩니다.
 - **Remotion**: 개인, 직원 3명 이하 회사, 비영리 단체는 무료입니다. 그보다 큰 회사는 유료 라이선스가 필요합니다. [Remotion 라이선스](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)
 - **숫자 세기**: Remotion Elements의 [Number Counter](https://www.remotion.dev/elements/data/number-counter/)를 고쳐 썼습니다.
 - **글꼴**: Noto Sans KR, [SIL OFL 1.1](public/fonts/NotoSansKR-OFL.txt)
 - **음악과 효과음**: 외부 음원 없이 직접 합성했습니다.
-- **연출 참고**: [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 스타일 가이드
+- **연출 참고**: [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 스타일 가이드. 놀이방은 Rhythm Game Show의 원칙(굵은 테두리, 작품마다 바뀌는 배경색, 판정 글자)을 참고했고 코드와 그림은 가져오지 않았습니다.

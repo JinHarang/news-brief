@@ -28,6 +28,8 @@ export type ProductPromoProps = {
   salePrice: number;
   cta: string;
   sound: boolean;
+  /** 뚜껑과 라벨 색. 비우면 청록색 */
+  jarColor?: string;
 };
 
 const INK = "#07323C";
@@ -360,7 +362,11 @@ export const ProductPromo: React.FC<ProductPromoProps> = (props) => {
         }}
       />
       {ready ? (
-        <CreamJar time={t} name={props.product.replace("\n", " ")} />
+        <CreamJar
+          time={t}
+          name={props.product.replace("\n", " ")}
+          color={props.jarColor}
+        />
       ) : null}
       <Hero t={t} product={props.product} />
       <Points t={t} points={props.points} />

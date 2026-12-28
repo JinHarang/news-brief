@@ -430,7 +430,8 @@ const StatCard: React.FC<{ stat: Stat; index: number }> = ({ stat, index }) => {
       ) : null}
       <div
         style={{
-          fontSize: main ? 252 : 170,
+          // 세 자리부터는 단위까지 카드 안에 들어가도록 줄인다
+          fontSize: main ? (stat.value > 99 ? 176 : 252) : 170,
           fontWeight: 900,
           lineHeight: 1,
           letterSpacing: "-0.03em",

@@ -9,7 +9,7 @@ const DEEP = "#07323C";
 const TEAL = "#0E5F6B";
 
 /** 제품 촬영용 소프트박스 조명을 직접 배치한다 */
-const Softboxes: React.FC = () => {
+export const Softboxes: React.FC = () => {
   const gl = useThree((s) => s.gl);
   const texture = useMemo(() => {
     const room = new THREE.Scene();
@@ -135,13 +135,13 @@ const makeLeaf = () => {
   return g;
 };
 
-const makeLabel = (name: string) => {
+export const makeLabel = (name: string, color = TEAL) => {
   const canvas = document.createElement("canvas");
   canvas.width = 2048;
   canvas.height = 640;
   const c = canvas.getContext("2d");
   if (c) {
-    c.fillStyle = TEAL;
+    c.fillStyle = color;
     c.textAlign = "center";
     c.textBaseline = "middle";
     let size = 230;
@@ -157,6 +157,13 @@ const makeLabel = (name: string) => {
   texture.anisotropy = 8;
   return texture;
 };
+
+export const makeParts = () => ({
+  body: makeBody(),
+  lid: makeLid(),
+  cream: makeCream(),
+  leaf: makeLeaf(),
+});
 
 /** 물결이 퍼지기 시작하는 시각과 세기 */
 const RIPPLES = [
@@ -289,10 +296,10 @@ const LEAVES = [
   [0.3, 0.34, 1.22],
 ] as const;
 
-const Leaves: React.FC<{ time: number; geometry: THREE.BufferGeometry }> = ({
-  time,
-  geometry,
-}) => (
+export const Leaves: React.FC<{
+  time: number;
+  geometry: THREE.BufferGeometry;
+}> = ({ time, geometry }) => (
   <>
     {LEAVES.map(([angle, tilt, size], i) => {
       const s =
@@ -327,7 +334,7 @@ const Leaves: React.FC<{ time: number; geometry: THREE.BufferGeometry }> = ({
   </>
 );
 
-const Product: React.FC<{
+export const Product: React.FC<{
   time: number;
   parts: {
     body: THREE.BufferGeometry;
@@ -336,12 +343,21 @@ const Product: React.FC<{
     leaf: THREE.BufferGeometry;
   };
   label: THREE.Texture;
-}> = ({ time, parts, label }) => {
+  color?: string;
+  /** 놀이에서 직접 움직일 때 쓰는 값. 비우면 영상 시간에 따라 움직인다 */
+  yaw?: number;
+  open?: number;
+  /** 물방울과 잎 없이 용기만 그린다 */
+  bare?: boolean;
+  onLid?: () => void;
+}> = ({ time, parts, label, color = TEAL, yaw: turn, open, bare, onLid }) => {
   const up =
-    time < 8
+    open ??
+    (time < 8
       ? ramp(time, T.open, 0.9, glide)
-      : 1 - ramp(time, T.close - 0.55, 0.55, glide);
-  const yaw = -0.85 * (1 - ramp(time, 0, 1.8)) + Math.sin(time * 0.8) * 0.09;
+      : 1 - ramp(time, T.close - 0.55, 0.55, glide));
+  const yaw =
+    turn ?? -0.85 * (1 - ramp(time, 0, 1.8)) + Math.sin(time * 0.8) * 0.09;
   return (
     <>
       <group rotation={[0, yaw, 0]}>
@@ -379,10 +395,11 @@ const Product: React.FC<{
           <group
             position={[0.5 * up, 1.43 + up * 4.4, 0]}
             rotation={[0.35 * up, up * 1.4, -0.3 * up]}
+            onClick={onLid}
           >
             <mesh geometry={parts.lid}>
               <meshPhysicalMaterial
-                color={TEAL}
+                color={color}
                 roughness={0.24}
                 metalness={0.35}
                 clearcoat={1}
@@ -393,8 +410,12 @@ const Product: React.FC<{
           </group>
         ) : null}
       </group>
-      <Drops time={time} />
-      <Leaves time={time} geometry={parts.leaf} />
+      {bare ? null : (
+        <>
+          <Drops time={time} />
+          <Leaves time={time} geometry={parts.leaf} />
+        </>
+      )}
     </>
   );
 };
@@ -425,21 +446,14 @@ export const jarOnScreen = (t: number) => {
 };
 
 /** 실제 상품이 아니라 코드로 모델링한 크림 용기 */
-export const CreamJar: React.FC<{ time: number; name: string }> = ({
-  time,
-  name,
-}) => {
+export const CreamJar: React.FC<{
+  time: number;
+  name: string;
+  color?: string;
+}> = ({ time, name, color }) => {
   const { width, height } = useVideoConfig();
-  const parts = useMemo(
-    () => ({
-      body: makeBody(),
-      lid: makeLid(),
-      cream: makeCream(),
-      leaf: makeLeaf(),
-    }),
-    [],
-  );
-  const label = useMemo(() => makeLabel(name), [name]);
+  const parts = useMemo(makeParts, []);
+  const label = useMemo(() => makeLabel(name, color), [name, color]);
   const { x, y, scale, pitch } = shot(time);
   return (
     <ThreeCanvas
@@ -455,10 +469,10 @@ export const CreamJar: React.FC<{ time: number; name: string }> = ({
       <Softboxes />
       <directionalLight position={[-4, 6, 5]} intensity={0.9} />
       <group position={[x, y, 0]} rotation={[pitch, 0, 0]} scale={scale}>
-        <Product time={time} parts={parts} label={label} />
+        <Product time={time} parts={parts} label={label} color={color} />
         {/* 수면에 비친 모습 */}
         <group scale={[1, -1, 1]}>
-          <Product time={time} parts={parts} label={label} />
+          <Product time={time} parts={parts} label={label} color={color} />
         </group>
         <Water time={time} />
       </group>

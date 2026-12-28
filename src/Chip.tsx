@@ -8,7 +8,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 const RED = "#E0423A";
 
 /** 금속 표면에 비칠 스튜디오 조명 (three.js 내장, MIT) */
-const Studio: React.FC = () => {
+export const Studio: React.FC = () => {
   const gl = useThree((s) => s.gl);
   const texture = useMemo(() => {
     const pmrem = new THREE.PMREMGenerator(gl);
@@ -79,11 +79,18 @@ const PADS = Array.from({ length: 17 }, (_, i) => -2.08 + i * 0.26);
 const LANES = [-0.95, -0.57, -0.19, 0.19, 0.57, 0.95];
 const STACKS = [-0.98, 0, 0.98];
 
-const Model: React.FC<{ time: number }> = ({ time }) => {
+export const ChipModel: React.FC<{
+  time: number;
+  /** 놀이에서 직접 돌리는 각도. 비우면 시간에 따라 돈다 */
+  turn?: number;
+  /** 적층 메모리 6개의 불빛 세기(0~1) */
+  lit?: readonly number[];
+  onStack?: (index: number) => void;
+}> = ({ time, turn, lit, onStack }) => {
   const letters = useMemo(makeLetters, []);
   return (
     <group
-      rotation={[0, -0.62 + time * 0.045, 0]}
+      rotation={[0, turn ?? -0.62 + time * 0.045, 0]}
       position={[0, Math.sin(time * 0.9) * 0.05, 0]}
     >
       {/* 기판과 가장자리 접점 */}
@@ -145,18 +152,36 @@ const Model: React.FC<{ time: number }> = ({ time }) => {
         <meshBasicMaterial color={RED} toneMapped={false} />
       </mesh>
       {/* 적층 메모리와 신호 */}
-      {[-1, 1].map((side) => (
+      {[-1, 1].map((side, s) => (
         <group key={side}>
-          {STACKS.map((z) => (
-            <group key={z} position={[side * 1.6, 0.17, z]}>
+          {STACKS.map((z, k) => (
+            <group
+              key={z}
+              position={[side * 1.6, 0.17, z]}
+              onPointerDown={
+                onStack
+                  ? (e) => {
+                      e.stopPropagation();
+                      onStack(s * 3 + k);
+                    }
+                  : undefined
+              }
+            >
               {[0, 1, 2, 3].map((l) => (
                 <Box
                   key={l}
                   position={[0, 0.035 + l * 0.062, 0]}
                   size={[0.6, 0.046, 0.8]}
-                  color={l === 3 ? "#5C7199" : "#2A3C60"}
+                  color={
+                    (lit?.[s * 3 + k] ?? 0) > 0.02
+                      ? "#FFC928"
+                      : l === 3
+                        ? "#5C7199"
+                        : "#2A3C60"
+                  }
                   metalness={0.95}
                   roughness={0.26}
+                  glow={(lit?.[s * 3 + k] ?? 0) * 1.6}
                 />
               ))}
             </group>
@@ -214,7 +239,7 @@ export const Chip: React.FC<{
       <ambientLight intensity={0.25} />
       <directionalLight position={[-4, 7, 3]} intensity={1.3} color="#DCE7FF" />
       <pointLight position={[4, 2.5, -3]} intensity={38} color={RED} />
-      <Model time={time} />
+      <ChipModel time={time} />
     </ThreeCanvas>
   );
 };

@@ -105,18 +105,18 @@ export const walked = (t: number, stop: number) =>
         ramp(t, T.leave, T.arrive - T.leave, Easing.bezier(0.45, 0, 0.45, 1)),
       );
 
-/** 지도 원본 px 좌표를 쓰는 카메라 */
-export const cameraAt = (
-  t: number,
+/** 경로의 한 지점을 따라가는 카메라. 지도 원본 px 좌표를 쓴다 */
+export const follow = (
   path: Path,
-  stop: number,
+  progress: number,
+  near: number,
   mapWidth: number,
+  farZoom = 1,
 ) => {
   const fit = W / mapWidth;
-  const near = ramp(t, T.zoom, 2.3, glide) * (1 - ramp(t, T.back, 1.6, glide));
-  const zoom = mix(1.07 - 0.07 * ramp(t, 0, 3, Easing.linear), 2, near);
+  const zoom = mix(farZoom, 2, near);
   const tilt = (32 * near * Math.PI) / 180;
-  const [px, py] = path.smooth(walked(t, stop));
+  const [px, py] = path.smooth(progress);
   // 지도 밖이 보이지 않도록 초점을 안쪽에 묶어 둔다
   const clamp = (v: number, a: number, b: number) =>
     Math.min(b, Math.max(a, v));
@@ -138,3 +138,18 @@ export const cameraAt = (
     transform: `translate(${W / 2}px, ${H / 2}px) perspective(${LENS}px) rotateX(${tilt}rad) scale(${s}) translate(${-x / fit}px, ${-y / fit}px)`,
   };
 };
+
+/** 영상 시간에 맞춘 카메라 */
+export const cameraAt = (
+  t: number,
+  path: Path,
+  stop: number,
+  mapWidth: number,
+) =>
+  follow(
+    path,
+    walked(t, stop),
+    ramp(t, T.zoom, 2.3, glide) * (1 - ramp(t, T.back, 1.6, glide)),
+    mapWidth,
+    1.07 - 0.07 * ramp(t, 0, 3, Easing.linear),
+  );

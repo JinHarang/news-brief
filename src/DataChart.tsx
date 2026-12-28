@@ -228,6 +228,12 @@ export const DataChart: React.FC<DataChartProps> = ({
     .join(" ");
 
   const hero = bars[highlightIndex];
+  const heroText = `${hero.label} ${format(hero.value)}${unit}`;
+  // 글자 폭을 어림해 긴 숫자와 단위도 화면 안에 들어가게 줄인다
+  const heroUnits = [...heroText].reduce(
+    (sum, ch) => sum + (ch === " " ? 0.2 : /[\d,]/.test(ch) ? 0.56 : 0.87),
+    0,
+  );
   const heroX = slotX(rankOf(highlightIndex)) - BAR_WIDTH / 2;
   const fill = at(T.fill, 0.75, glide);
   const word = at(T.fill + 0.42, 0.8);
@@ -454,7 +460,7 @@ export const DataChart: React.FC<DataChartProps> = ({
             <div
               style={{
                 overflow: "hidden",
-                fontSize: 380,
+                fontSize: Math.min(380, 1660 / heroUnits),
                 fontWeight: 900,
                 lineHeight: 1.22,
                 letterSpacing: "-0.05em",
@@ -462,8 +468,7 @@ export const DataChart: React.FC<DataChartProps> = ({
               }}
             >
               <div style={{ translate: `0 ${(1 - word) * 105}%` }}>
-                {hero.label} {format(hero.value)}
-                {unit}
+                {heroText}
               </div>
             </div>
             <div
@@ -477,7 +482,9 @@ export const DataChart: React.FC<DataChartProps> = ({
               }}
             >
               {hero.value === max
-                ? `${period} 중 신규 구독자가 가장 많았던 달`
+                ? title.includes("신규 구독자")
+                  ? `${period} 중 신규 구독자가 가장 많았던 달`
+                  : `${period} 중 가장 높았던 달`
                 : title}
             </div>
           </div>
