@@ -1,54 +1,69 @@
-# Remotion video
+# 영상 여섯 편
 
-<p align="center">
-  <a href="https://github.com/remotion-dev/logo">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-dark.apng">
-      <img alt="Animated Remotion Logo" src="https://github.com/remotion-dev/logo/raw/main/animated-logo-banner-light.gif">
-    </picture>
-  </a>
+뉴스, 차트, 릴스, 카드뉴스, 광고, 지도 영상의 코드입니다. [Remotion](https://www.remotion.dev)(React)으로 만들었습니다. **연습용으로 만들었습니다.**
+
+**모아 보기: https://jinharang.github.io/k-skills-test_/#videos** (소리가 나옵니다)
+
+| 순서 | 영상 | 크기 | 길이 | 이름 |
+| --- | --- | --- | --- | --- |
+| 1 | [뉴스 브리핑 · 속보](https://jinharang.github.io/k-skills-test_/videos/news.mp4) | 1920×1080 | 24초 | `NewsBrief` |
+| 2 | [데이터 · 통계 차트](https://jinharang.github.io/k-skills-test_/videos/chart.mp4) | 1920×1080 | 16초 | `DataChart` |
+| 3 | [릴스 · 쇼츠 자막](https://jinharang.github.io/k-skills-test_/videos/reel.mp4) | 1080×1920 | 15초 | `ReelsCaption` |
+| 4 | [카드뉴스 → 모션](https://jinharang.github.io/k-skills-test_/videos/cardnews.mp4) | 1080×1080 | 15초 | `CardNews` |
+| 5 | [제품 · 홍보 광고](https://jinharang.github.io/k-skills-test_/videos/promo.mp4) | 1920×1080 | 15초 | `ProductPromo` |
+| 6 | [지도 · 동선 스토리](https://jinharang.github.io/k-skills-test_/videos/map.mp4) | 1920×1080 | 18초 | `MapStory` |
+
+<p>
+  <img src="docs/news.webp" height="150" alt="뉴스 브리핑 장면: AI 반도체 수출 제목과 반도체 칩 그림">
+  <img src="docs/chart.webp" height="150" alt="월별 신규 구독자 수 막대 차트">
+  <img src="docs/reel.webp" height="150" alt="“왜 이 영상, 3초면 끝?” 문구가 있는 세로 화면">
+  <img src="docs/cardnews.webp" height="150" alt="“하루 20분 공부법” 표지와 시계 그림">
+  <img src="docs/promo.webp" height="150" alt="식물 잎이 둘러싼 수분 크림 용기">
+  <img src="docs/map.webp" height="150" alt="강남역에서 한강공원으로 걸어가는 경로 지도">
 </p>
 
-Welcome to your Remotion project!
+## 알아 두기
 
-## Commands
+- **뉴스의 87억 달러, +21%는 예시입니다.** 산업통상자원부와 관세청이 발표한 실제 통계가 아닙니다. 공개한 영상에는 안내 문구를 넣었습니다.
+- **차트의 구독자 수도 예시입니다.**
+- **광고의 크림은 주문할 수 없습니다.** 용기는 코드로 그린 가상 디자인이고, 효능과 가격은 예시입니다.
 
-**Install Dependencies**
+## 내 컴퓨터에서 보기
 
-```console
-npm i --loglevel=error
-```
+Node.js 20.19 이상이 필요합니다.
 
-**Start Preview**
-
-```console
+```bash
+npm install
 npm run dev
 ```
 
-**Render video**
+브라우저에 편집 화면이 열립니다. 영상 파일로 만들려면 표의 이름을 넣어 실행합니다. `out` 폴더에 저장됩니다.
 
-```console
-npx remotion render
+```bash
+npx remotion render MapStory out/map.mp4
 ```
 
-**Upgrade Remotion**
+문구와 숫자는 `src/Root.tsx`에서 바꿉니다.
 
-```console
-npx remotion upgrade
-```
+## 파일
 
-## Docs
+| 위치 | 내용 |
+| --- | --- |
+| `src/Root.tsx` | 영상 여섯 편의 크기, 길이, 문구 |
+| `src/NewsBrief.tsx`, `src/Chip.tsx` | 뉴스 브리핑, 3D 반도체 |
+| `src/DataChart.tsx` | 막대, 선, 순위 차트 |
+| `src/ReelsCaption.tsx` | 단어를 따라다니는 노란 박스 자막 |
+| `src/CardNews.tsx` | 카드 6장과 그림 |
+| `src/ProductPromo.tsx`, `src/CreamJar.tsx` | 제품 광고, 3D 크림 용기 |
+| `src/MapStory.tsx`, `src/map-camera.ts` | 지도 영상, 기울어지는 카메라 |
+| `scripts/make-*.mjs` | 음악을 만드는 코드 |
+| `scripts/map/` | 지도 이미지를 그리는 코드와 데이터 |
 
-Get started with Remotion by reading the [fundamentals page](https://www.remotion.dev/docs/the-fundamentals).
+## 출처와 라이선스
 
-## Help
-
-We provide help on our [Discord server](https://discord.gg/6VzzNDwUwV).
-
-## Issues
-
-Found an issue with Remotion? [File an issue here](https://github.com/remotion-dev/remotion/issues/new).
-
-## License
-
-Note that for some entities a company license is needed. [Read the terms here](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md).
+- **지도와 경로**: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `public/map.png`, `scripts/map/map-data.json`, `src/map-route.ts`는 OpenStreetMap 데이터로 만들었고, 데이터는 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다. 영상의 출처 표시를 지우면 안 됩니다.
+- **Remotion**: 개인, 직원 3명 이하 회사, 비영리 단체는 무료입니다. 그보다 큰 회사는 유료 라이선스가 필요합니다. [Remotion 라이선스](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)
+- **숫자 세기**: Remotion Elements의 [Number Counter](https://www.remotion.dev/elements/data/number-counter/)를 고쳐 썼습니다.
+- **글꼴**: Noto Sans KR, [SIL OFL 1.1](public/fonts/NotoSansKR-OFL.txt)
+- **음악과 효과음**: 외부 음원 없이 직접 합성했습니다.
+- **연출 참고**: [Lemo-Opuscar](https://github.com/lemomo-ai/lemo-opuscar)의 스타일 가이드
