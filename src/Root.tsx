@@ -7,10 +7,21 @@ import { GANGNAM_TO_HANGANG } from "./map-route";
 import { NewsBrief } from "./NewsBrief";
 import { ProductPromo } from "./ProductPromo";
 import { ReelsCaption } from "./ReelsCaption";
+import { SmishingFilm } from "./SmishingFilm";
+import { S } from "./smishing-timing";
 
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="SmishingFilm"
+        component={SmishingFilm}
+        durationInFrames={S.total * 30}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{ sound: true }}
+      />
       <Composition
         id="NewsBrief"
         component={NewsBrief}

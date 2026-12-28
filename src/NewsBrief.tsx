@@ -82,7 +82,7 @@ const MaskedLine: React.FC<{
   );
 };
 
-const Backdrop: React.FC<{ time: number }> = ({ time }) => (
+export const Backdrop: React.FC<{ time: number }> = ({ time }) => (
   <AbsoluteFill
     style={{
       backgroundColor: NAVY,
@@ -117,7 +117,7 @@ const Backdrop: React.FC<{ time: number }> = ({ time }) => (
 );
 
 /** 기울어진 빨간 띠가 지나가며 다음 장면을 드러낸다 */
-const BandWipe: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+export const BandWipe: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const p = useProgress(0, HALF_WIPE * 2, glide);
   const slant = 310;
   const x = interpolate(p, [0, 1], [-160, 1920 + slant + 40]);

@@ -1,4 +1,4 @@
-# 영상 여섯 편
+# 영상 여섯 편과 스미싱 예방 영상
 
 뉴스, 차트, 릴스, 카드뉴스, 광고, 지도 영상의 코드입니다. [Remotion](https://www.remotion.dev)(React)으로 만들었습니다. **연습용으로 만들었습니다.**
 
@@ -12,6 +12,7 @@
 | 4 | [카드뉴스 → 모션](https://jinharang.github.io/k-skills-test_/videos/cardnews.mp4) | 1080×1080 | 15초 | `CardNews` |
 | 5 | [제품 · 홍보 광고](https://jinharang.github.io/k-skills-test_/videos/promo.mp4) | 1920×1080 | 15초 | `ProductPromo` |
 | 6 | [지도 · 동선 스토리](https://jinharang.github.io/k-skills-test_/videos/map.mp4) | 1920×1080 | 18초 | `MapStory` |
+| 7 | [스미싱 예방](https://jinharang.github.io/k-skills-test_/videos/smishing.mp4) | 1920×1080 | 60초 | `SmishingFilm` |
 
 <p>
   <img src="docs/news.webp" height="150" alt="뉴스 브리핑 장면: AI 반도체 수출 제목과 반도체 칩 그림">
@@ -21,6 +22,16 @@
   <img src="docs/promo.webp" height="150" alt="식물 잎이 둘러싼 수분 크림 용기">
   <img src="docs/map.webp" height="150" alt="강남역에서 한강공원으로 걸어가는 경로 지도">
 </p>
+
+## 스미싱 예방 영상
+
+여섯 영상의 3D 크림, 뉴스 화면 전환, 지도 등을 다시 써서 만든 60초 영상입니다. 할인 문자 한 통이 어떻게 함정이 되는지, 이미 앱을 설치했다면 무엇을 해야 하는지 알려 줍니다.
+
+```bash
+npx remotion render SmishingFilm out/smishing.mp4
+```
+
+통계와 대처법은 과학기술정보통신부, KISA, 금융위원회, 금융감독원, 개인정보보호위원회 자료를 2026년 12월 28일에 확인해 새로 썼습니다. 숫자와 원문 주소는 `src/smishing-facts.ts`에 있습니다. 문자, 제품, 인물은 예시이며, 이 영상은 기관이 만든 공식 영상이 아닙니다.
 
 ## 영상 놀이방
 
@@ -70,7 +81,7 @@ npx remotion render MapStory out/map.mp4
 
 | 위치 | 내용 |
 | --- | --- |
-| `src/Root.tsx` | 영상 여섯 편의 크기, 길이, 문구 |
+| `src/Root.tsx` | 영상 일곱 편의 크기, 길이, 문구 |
 | `src/NewsBrief.tsx`, `src/Chip.tsx` | 뉴스 브리핑, 3D 반도체 |
 | `src/DataChart.tsx` | 막대, 선, 순위 차트 |
 | `src/ReelsCaption.tsx` | 단어를 따라다니는 노란 박스 자막 |

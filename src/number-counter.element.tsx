@@ -21,6 +21,8 @@ export const NumberCounter: React.FC<{
       easing: Easing.out(Easing.exp),
     },
   );
+  // Easing.exp은 끝에서도 99.9%까지만 가므로 큰 숫자는 직접 맞춘다
+  const done = frame >= (delay + seconds) * fps;
   const format = (n: number) =>
     n.toLocaleString("ko-KR", {
       minimumFractionDigits: digits,
@@ -36,7 +38,7 @@ export const NumberCounter: React.FC<{
         {format(value)}
       </span>
       <span style={{ gridArea: "1 / 1", textAlign: "right" }}>
-        {format(current)}
+        {format(done ? value : current)}
       </span>
     </span>
   );
