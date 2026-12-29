@@ -222,7 +222,7 @@ const build = {
     const gangnam = { name: "강남역", x: 2886, y: 1747 };
     const hangang = { name: "한강공원", x: 959, y: 819 };
     return {
-      map: "map.webp",
+      map: "map-ground.webp",
       mapSize: { width: 3840, height: 2160 },
       start: f.reverse ? hangang : gangnam,
       stop: { name: "고속터미널역", x: 1566, y: 1250 },

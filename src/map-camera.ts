@@ -138,18 +138,3 @@ export const follow = (
     transform: `translate(${W / 2}px, ${H / 2}px) perspective(${LENS}px) rotateX(${tilt}rad) scale(${s}) translate(${-x / fit}px, ${-y / fit}px)`,
   };
 };
-
-/** 영상 시간에 맞춘 카메라 */
-export const cameraAt = (
-  t: number,
-  path: Path,
-  stop: number,
-  mapWidth: number,
-) =>
-  follow(
-    path,
-    walked(t, stop),
-    ramp(t, T.zoom, 2.3, glide) * (1 - ramp(t, T.back, 1.6, glide)),
-    mapWidth,
-    1.07 - 0.07 * ramp(t, 0, 3, Easing.linear),
-  );

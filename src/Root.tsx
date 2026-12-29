@@ -175,7 +175,7 @@ export const RemotionRoot: React.FC = () => {
         width={1920}
         height={1080}
         defaultProps={{
-          map: "map.png",
+          map: "map-ground.png",
           mapSize: { width: 3840, height: 2160 },
           start: { name: "강남역", x: 2886, y: 1747 },
           stop: { name: "고속터미널역", x: 1566, y: 1250 },

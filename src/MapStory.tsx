@@ -4,14 +4,13 @@ import { useMemo } from "react";
 import {
   AbsoluteFill,
   Easing,
-  Img,
   staticFile,
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
+import stations from "./map-stations.json";
 import {
   T,
-  cameraAt,
   glide,
   land,
   makePath,
@@ -19,6 +18,16 @@ import {
   walked,
   type Point,
 } from "./map-camera";
+import {
+  MapScene,
+  PIN_HEAD,
+  PIN_LEAN,
+  SKY,
+  cameraAt,
+  pinScale,
+  toWorld,
+  type MapCamera,
+} from "./MapScene";
 
 loadFont({
   family: "Noto Sans KR",
@@ -51,12 +60,20 @@ const BLUE = "#2F5BFF";
 const YELLOW = "#FFD23F";
 const CORAL = "#F0512D";
 
-const Pin: React.FC<{
+/**
+ * 옆으로 돌아 들어오는 카드. offset 0이 정면이다.
+ * Swiper의 coverflow 효과(MIT, © 2019 Vladimir Kharlampidi) 계산식을 옮겼다.
+ */
+const coverflow = (offset: number, rotate = 70, depth = 260) =>
+  `perspective(1200px) translate3d(0, 0, ${-depth * Math.abs(offset)}px) rotateY(${rotate * offset}deg)`;
+
+/** 3D 핀 머리 옆에 뜨는 말풍선 */
+const Bubble: React.FC<{
   t: number;
   from: number;
   at: Point;
-  color: string;
   kicker: string;
+  color: string;
   name: string;
   /** 0이면 말풍선을 접는다 */
   open?: number;
@@ -65,118 +82,115 @@ const Pin: React.FC<{
   t,
   from,
   at: [x, y],
-  color,
   kicker,
+  color,
   name,
   open = 1,
   side = "right",
 }) => {
-  if (t < from) {
+  const bubble = ramp(t, from + 0.42, 0.5, land) * open;
+  if (bubble < 0.01) {
     return null;
   }
-  const drop = ramp(t, from, 0.32, Easing.in(Easing.quad));
-  const age = t - from - 0.32;
-  // 바닥에 닿는 순간 살짝 눌렸다가 돌아온다
-  const squash = age > 0 ? 0.2 * Math.exp(-age / 0.09) * Math.cos(age * 26) : 0;
-  const bubble = ramp(t, from + 0.42, 0.4, land) * open;
-  const ring = ramp(t, from + 0.32, 0.8);
   return (
     <div style={{ position: "absolute", left: x, top: y }}>
-      <svg
-        width={300}
-        height={200}
-        viewBox="-150 -100 300 200"
-        style={{ position: "absolute", left: -150, top: -100 }}
-      >
-        <ellipse rx={24 * drop} ry={9 * drop} fill={INK} opacity={0.3} />
-        {ring > 0 && ring < 1 ? (
-          <ellipse
-            rx={24 + ring * 110}
-            ry={12 + ring * 55}
-            fill="none"
-            stroke={color}
-            strokeWidth={7 * (1 - ring)}
-          />
-        ) : null}
-      </svg>
-      <svg
-        width={92}
-        height={118}
-        viewBox="0 0 92 118"
+      <div
         style={{
           position: "absolute",
-          left: -46,
-          top: -116,
-          overflow: "visible",
-          transformOrigin: "50% 100%",
-          translate: `0 ${(1 - drop) * -520}px`,
-          scale: `${1 + squash} ${1 - squash}`,
-          filter: "drop-shadow(0 6px 8px rgba(17,28,54,.28))",
+          top: -66,
+          [side === "right" ? "left" : "right"]: 62,
+          transformOrigin: side === "right" ? "0 70%" : "100% 70%",
+          opacity: Math.min(1, bubble * 1.6),
+          transform: coverflow((side === "right" ? -1 : 1) * (1 - bubble)),
+          backgroundColor: "#FFFFFF",
+          borderRadius: 22,
+          padding: "16px 32px 20px",
+          color: INK,
+          whiteSpace: "nowrap",
+          boxShadow: "0 12px 32px rgba(17,28,54,.26)",
         }}
       >
-        <path
-          d="M46 114 C40 94 7 74 7 44 A39 39 0 0 1 85 44 C85 74 52 94 46 114 Z"
-          fill={color}
-          stroke="#FFFFFF"
-          strokeWidth={6}
-          strokeLinejoin="round"
-        />
-        <circle cx={46} cy={44} r={15} fill="#FFFFFF" />
-      </svg>
-      {bubble > 0.01 ? (
         <div
           style={{
             position: "absolute",
-            top: -132,
-            [side === "right" ? "left" : "right"]: 62,
-            transformOrigin: side === "right" ? "0 70%" : "100% 70%",
-            scale: bubble,
+            top: 62,
+            [side === "right" ? "left" : "right"]: -11,
+            width: 28,
+            height: 28,
+            rotate: "45deg",
+            borderRadius: 5,
             backgroundColor: "#FFFFFF",
-            borderRadius: 22,
-            padding: "16px 32px 20px",
-            color: INK,
-            whiteSpace: "nowrap",
-            boxShadow: "0 12px 32px rgba(17,28,54,.26)",
+          }}
+        />
+        <div
+          style={{
+            position: "relative",
+            fontSize: 30,
+            fontWeight: 700,
+            color,
+            lineHeight: 1.35,
           }}
         >
-          <div
-            style={{
-              position: "absolute",
-              top: 62,
-              [side === "right" ? "left" : "right"]: -11,
-              width: 28,
-              height: 28,
-              rotate: "45deg",
-              borderRadius: 5,
-              backgroundColor: "#FFFFFF",
-            }}
-          />
-          <div
-            style={{
-              position: "relative",
-              fontSize: 30,
-              fontWeight: 700,
-              color: "#56617A",
-              lineHeight: 1.35,
-            }}
-          >
-            {kicker}
-          </div>
-          <div
-            style={{
-              position: "relative",
-              fontSize: 54,
-              fontWeight: 900,
-              letterSpacing: "-0.03em",
-              lineHeight: 1.25,
-            }}
-          >
-            {name}
-          </div>
+          {kicker}
         </div>
-      ) : null}
+        <div
+          style={{
+            position: "relative",
+            fontSize: 54,
+            fontWeight: 900,
+            letterSpacing: "-0.03em",
+            lineHeight: 1.25,
+          }}
+        >
+          {name}
+        </div>
+      </div>
     </div>
   );
+};
+
+/** 건물에 가리지 않게 지도 위에 띄운 역 이름. 가까이 내려갔을 때만 보인다 */
+const Stations: React.FC<{
+  view: MapCamera;
+  size: { width: number; height: number };
+}> = ({ view, size }) => {
+  if (view.near < 0.5) {
+    return null;
+  }
+  const eye = view.camera.position;
+  return (stations as [string, number, number][]).map(([name, x, y]) => {
+    const at = toWorld([x, y], size, 0.3);
+    const far = Math.hypot(at[0] - eye.x, at[1] - eye.y, at[2] - eye.z);
+    const [left, top] = view.project(at);
+    // 먼 역은 안개처럼 옅어진다
+    const opacity = (view.near - 0.5) * 2 * Math.min(1, (20 - far) / 5);
+    if (opacity <= 0 || left < -100 || left > 2020 || top < -50 || top > 1130) {
+      return null;
+    }
+    return (
+      <div
+        key={name}
+        style={{
+          position: "absolute",
+          left,
+          top,
+          translate: "-50% -50%",
+          scale: String(Math.min(1.15, 11.5 / far)),
+          opacity,
+          padding: "4px 16px 6px",
+          borderRadius: 99,
+          backgroundColor: "rgba(255,255,255,.92)",
+          color: "#39435A",
+          fontSize: 28,
+          fontWeight: 700,
+          whiteSpace: "nowrap",
+          boxShadow: "0 4px 12px rgba(17,28,54,.18)",
+        }}
+      >
+        {name}
+      </div>
+    );
+  });
 };
 
 /** 경로를 따라 걷는 사람 */
@@ -394,17 +408,22 @@ export const MapStory: React.FC<MapStoryProps> = (props) => {
   );
 
   const p = walked(t, half);
-  const camera = cameraAt(t, path, half, mapSize.width);
-  const line = path
-    .until(p)
-    .map((q) =>
-      camera
-        .project(q)
-        .map((v) => v.toFixed(2))
-        .join(" "),
-    )
-    .join(" L ");
-  const width = 13 + 7 * camera.near;
+  const view = cameraAt(t, path, half, mapSize);
+  const spot = (place: Place) => toWorld([place.x, place.y], mapSize);
+  const pins = [
+    { from: T.start, at: spot(start), color: BLUE, size: 1 },
+    { from: T.stop - 0.35, at: spot(stop), color: BLUE, size: 0.8 },
+    { from: T.arrive - 0.1, at: spot(end), color: CORAL, size: 1 },
+  ];
+  const head = (i: number) => {
+    const [x, , z] = pins[i].at;
+    const h = PIN_HEAD * pinScale(view.distance) * pins[i].size;
+    return view.project([
+      x,
+      h * Math.cos(PIN_LEAN),
+      z - h * Math.sin(PIN_LEAN),
+    ]);
+  };
   // 걸음은 이동 거리에 맞춰지므로 멈추면 다리도 멈춘다
   const speed = (walked(t + 0.05, half) - walked(t - 0.05, half)) / 0.1;
   const moving = Math.min(1, speed * 14);
@@ -416,78 +435,53 @@ export const MapStory: React.FC<MapStoryProps> = (props) => {
   return (
     <AbsoluteFill
       style={{
-        backgroundColor: "#F1EEE6",
+        backgroundColor: SKY,
         fontFamily: "Noto Sans KR",
         overflow: "hidden",
       }}
     >
-      <Img
-        src={staticFile(props.map)}
-        style={{
-          position: "absolute",
-          left: 0,
-          top: 0,
-          width: mapSize.width,
-          height: mapSize.height,
-          maxWidth: "none",
-          transformOrigin: "0 0",
-          transform: camera.transform,
-        }}
+      <MapScene
+        t={t}
+        map={props.map}
+        size={mapSize}
+        path={path}
+        p={p}
+        view={view}
+        start={pins[0].at}
+        pins={pins}
       />
-      {/* 기울였을 때 먼 곳이 옅어지는 공기감 */}
-      <AbsoluteFill
-        style={{
-          opacity: camera.near,
-          background:
-            "linear-gradient(#EAF3F8 0%, rgba(234,243,248,.55) 12%, rgba(234,243,248,0) 34%)",
-        }}
-      />
-      {p > 0 ? (
-        <svg viewBox="0 0 1920 1080" style={{ position: "absolute", inset: 0 }}>
-          <g fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path
-              d={`M ${line}`}
-              stroke={INK}
-              strokeOpacity={0.2}
-              strokeWidth={width + 12}
-              transform="translate(0 7)"
-            />
-            <path d={`M ${line}`} stroke="#FFFFFF" strokeWidth={width + 11} />
-            <path d={`M ${line}`} stroke={BLUE} strokeWidth={width} />
-          </g>
-        </svg>
-      ) : null}
-      <Pin
+      <Stations view={view} size={mapSize} />
+      <Bubble
         t={t}
         from={T.start}
-        at={camera.project([start.x, start.y])}
-        color={BLUE}
+        at={head(0)}
         kicker="출발"
+        color={BLUE}
         name={start.name}
       />
-      <Pin
+      <Bubble
         t={t}
         from={T.stop - 0.35}
-        at={camera.project([stop.x, stop.y])}
-        color={INK}
+        at={head(1)}
         kicker={`중간 지점 · 약 ${(totalKm * half).toFixed(1)}km`}
+        color={BLUE}
         name={stop.name}
         open={stopOpen}
       />
       {walker > 0 ? (
         <Walker
-          at={camera.project(path.point(p))}
+          at={view.project(toWorld(path.point(p), mapSize, 0.05))}
           stride={p * 150}
           moving={moving}
           scale={walker}
         />
       ) : null}
-      <Pin
+      <Bubble
         t={t}
         from={T.arrive - 0.1}
-        at={camera.project([end.x, end.y])}
-        color={CORAL}
+        at={head(2)}
         kicker="도착"
+        color={CORAL}
         name={end.name}
       />
       <Title t={t} from={start.name} to={end.name} />
@@ -512,7 +506,7 @@ export const MapStory: React.FC<MapStoryProps> = (props) => {
           fontWeight: 600,
         }}
       >
-        {props.credit}
+        {props.credit} · 건물 높이 GIS건물통합정보(1.5배 강조, 일부 추정)
       </div>
       {props.sound ? <Audio src={staticFile("audio/map-theme.wav")} /> : null}
     </AbsoluteFill>

@@ -87,14 +87,18 @@ npx remotion render MapStory out/map.mp4
 | `src/ReelsCaption.tsx` | 단어를 따라다니는 노란 박스 자막 |
 | `src/CardNews.tsx` | 카드 6장과 그림 |
 | `src/ProductPromo.tsx`, `src/CreamJar.tsx` | 제품 광고, 3D 크림 용기 |
-| `src/MapStory.tsx`, `src/map-camera.ts` | 지도 영상, 기울어지는 카메라 |
+| `src/MapStory.tsx`, `src/MapScene.tsx` | 지도 영상, 3D 건물·길·핀과 카메라 |
+| `src/map-camera.ts` | 장면 시각, 경로 계산, 놀이방 카메라 |
 | `web/` | 영상 놀이방 웹 화면 |
 | `scripts/make-*.mjs` | 음악을 만드는 코드 |
+| `src/map-stations.json` | 건물 위에 띄우는 역 이름과 위치 (OpenStreetMap) |
 | `scripts/map/` | 지도 이미지를 그리는 코드와 데이터 |
 
 ## 출처와 라이선스
 
-- **지도와 경로**: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `public/map.png`, `web/public/map.webp`, `scripts/map/map-data.json`, `src/map-route.ts`는 OpenStreetMap 데이터로 만들었고, 데이터는 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다. 영상의 출처 표시를 지우면 안 됩니다.
+- **지도와 경로**: [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright). `public/map.png`, `public/map-ground.png`, `web/public/map.webp`, `web/public/map-ground.webp`, `src/map-stations.json`, `scripts/map/map-data.json`, `src/map-route.ts`, `src/map-buildings.json`은 OpenStreetMap 데이터로 만들었고, 데이터는 [ODbL](https://opendatacommons.org/licenses/odbl/)을 따릅니다. 영상의 출처 표시를 지우면 안 됩니다.
+- **3D 지도의 건물 높이**: GIS건물통합정보(서울, 2026-12)에서 가져와 1.5배로 키웠습니다. 10,437동 중 8,987동은 자료의 높이나 층수로, 나머지는 건물 넓이로 정했습니다. `src/map-heights.json`은 `node scripts/map/make-heights.mjs <ZIP 경로>`로 다시 만듭니다.
+- **지도 효과**: 길 위의 빛은 [Magic UI](https://github.com/magicuidesign/magicui)의 Animated Beam, 말풍선 회전은 [Swiper](https://github.com/nolimits4web/swiper)의 coverflow를 참고해 새로 썼습니다. 둘 다 MIT이며 고지문은 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)에 있습니다.
 - **Remotion**: 개인, 직원 3명 이하 회사, 비영리 단체는 무료입니다. 그보다 큰 회사는 유료 라이선스가 필요합니다. [Remotion 라이선스](https://github.com/remotion-dev/remotion/blob/main/LICENSE.md)
 - **숫자 세기**: Remotion Elements의 [Number Counter](https://www.remotion.dev/elements/data/number-counter/)를 고쳐 썼습니다.
 - **글꼴**: Noto Sans KR, [SIL OFL 1.1](public/fonts/NotoSansKR-OFL.txt)
