@@ -15,7 +15,10 @@ import { Backdrop, BandWipe } from "./NewsBrief";
 import { NumberCounter } from "./number-counter.element";
 import { glide, keys, land, ramp } from "./promo-motion";
 import { FACTS } from "./smishing-facts";
+import { SMISHING_CAPTIONS, type SmishingCaption } from "./smishing-captions";
+import { SOHEE_CAPTIONS } from "./smishing-captions-sohee";
 import { S } from "./smishing-timing";
+import { SmishingCaptions } from "./SmishingCaptions";
 import {
   AdScreen,
   INK,
@@ -34,11 +37,35 @@ const font = loadFont({
   weight: "100 900",
 });
 
-export type SmishingFilmProps = { sound: boolean };
+export type SmishingFilmProps = {
+  sound: boolean;
+  captions: boolean;
+  narration: boolean;
+  /** 목소리마다 대본과 자막 시각이 다르다 */
+  voice: "sohee" | "sunhi";
+};
+
+const VOICES = {
+  sohee: { lines: SOHEE_CAPTIONS, file: "audio/smishing-voice-sohee.wav" },
+  sunhi: { lines: SMISHING_CAPTIONS, file: "audio/smishing-voice.wav" },
+};
 
 const LEFT = 130;
 const exit = (t: number, at: number) =>
   ramp(t, at - 0.3, 0.3, Easing.in(Easing.cubic));
+
+/** 내레이션이 나오는 동안 음악을 낮춘다. 문장 사이 짧은 틈에는 그대로 둔다 */
+const musicVolume = (t: number, lines: SmishingCaption[]) => {
+  const talk = Math.max(
+    ...lines.map(({ startMs, endMs }) =>
+      Math.min(
+        ramp(t, startMs / 1000 - 0.2, 0.25, Easing.linear),
+        1 - ramp(t, endMs / 1000, 0.45, Easing.linear),
+      ),
+    ),
+  );
+  return 1 - 0.8 * talk;
+};
 
 const useTime = () => useCurrentFrame() / useVideoConfig().fps;
 
@@ -247,7 +274,7 @@ const Spread: React.FC<{ t: number }> = ({ t }) => {
           position: "absolute",
           left: 0,
           right: 0,
-          bottom: 116,
+          bottom: 214,
           textAlign: "center",
           color: PAPER,
           fontSize: 80,
@@ -257,10 +284,7 @@ const Spread: React.FC<{ t: number }> = ({ t }) => {
         }}
       >
         <Rise t={t} from={S.spread + 0.6}>
-          설치된 악성 앱은 내 주소록으로
-        </Rise>
-        <Rise t={t} from={S.spread + 0.75}>
-          지인에게 비슷한 문자를 보낼 수 있어요
+          내 주소록으로 퍼질 수 있어요
         </Rise>
       </div>
       <div
@@ -468,7 +492,7 @@ const Chart: React.FC = () => {
                   position: "absolute",
                   left: LEFT,
                   right: 120,
-                  top: 320 + i * 210,
+                  top: 285 + i * 192,
                 }}
               >
                 <div
@@ -680,7 +704,7 @@ const Steps: React.FC<{ t: number }> = ({ t }) => {
         sub={step.sub}
         color={INK}
         size={150}
-        top={590}
+        top={550}
       />
       <Foot color="#4A3F0A">{FACTS.stepsSource}</Foot>
     </>
@@ -799,13 +823,20 @@ const Tap: React.FC<{ t: number }> = ({ t }) => {
   ) : null;
 };
 
-export const SmishingFilm: React.FC<SmishingFilmProps> = ({ sound }) => {
+export const SmishingFilm: React.FC<SmishingFilmProps> = ({
+  sound,
+  captions,
+  narration,
+  voice,
+}) => {
   const t = useTime();
   const { delayRender, continueRender, cancelRender } = useDelayRender();
   const [handle] = useState(() => delayRender("글꼴"));
   useEffect(() => {
     font.then(() => continueRender(handle)).catch(cancelRender);
   }, [handle, continueRender, cancelRender]);
+  const { fps } = useVideoConfig();
+  const { lines, file } = VOICES[voice];
   const trap = ramp(t, S.trap, 0.7, glide);
   return (
     <AbsoluteFill
@@ -908,7 +939,17 @@ export const SmishingFilm: React.FC<SmishingFilmProps> = ({ sound }) => {
       >
         <Words />
       </Sequence>
-      {sound ? <Audio src={staticFile("audio/smishing-theme.wav")} /> : null}
+      {captions ? <SmishingCaptions lines={lines} /> : null}
+      {sound ? (
+        <Audio
+          name="음악"
+          src={staticFile("audio/smishing-theme.wav")}
+          volume={(f) => (narration ? musicVolume(f / fps, lines) : 1)}
+        />
+      ) : null}
+      {sound && narration ? (
+        <Audio name="내레이션" src={staticFile(file)} />
+      ) : null}
     </AbsoluteFill>
   );
 };

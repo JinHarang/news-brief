@@ -20,7 +20,12 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{ sound: true }}
+        defaultProps={{
+          sound: true,
+          captions: true,
+          narration: true,
+          voice: "sohee" as const,
+        }}
       />
       <Composition
         id="NewsBrief"
