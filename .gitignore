@@ -5,3 +5,9 @@ dist
 
 # Ignore the output video from Git but not videos you import into src/.
 out
+
+# 음성 모델과 파이썬 환경
+voice/qwen-tts/models/
+voice/qwen-tts/venv/
+voice/qwen-tts/cache/
+__pycache__/

@@ -36,6 +36,8 @@ npx remotion render SmishingFilm out/smishing.mp4
 - `sohee` (기본): Qwen3-TTS CustomVoice의 Sohee. 자막은 `src/smishing-captions-sohee.ts`에 있고, 음성에서 잰 시각을 씁니다.
 - `sunhi`: Microsoft Edge의 한국어 음성. 자막은 `src/smishing-captions.ts`에 있고, 바꾼 뒤에는 `pip install edge-tts`를 하고 `node scripts/make-smishing-voice.mjs`로 다시 만듭니다.
 
+목소리 비교 샘플과 음성 생성 스크립트는 [`voice`](voice/README.md) 폴더에 있습니다.
+
 통계와 대처법은 과학기술정보통신부, KISA, 금융위원회, 금융감독원, 개인정보보호위원회 자료를 2026년 12월 28일에 확인해 새로 썼습니다. 숫자와 원문 주소는 `src/smishing-facts.ts`에 있습니다. 문자, 제품, 인물은 예시이며, 이 영상은 기관이 만든 공식 영상이 아닙니다.
 
 ## 영상 놀이방
